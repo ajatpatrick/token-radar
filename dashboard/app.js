@@ -71,11 +71,12 @@
   // is special-cased.
   var GAS_USD = { Ethereum: 4, Solana: 0.02, Base: 0.06, Arbitrum: 0.15, 'Arbitrum One': 0.15, Optimism: 0.08, 'OP Mainnet': 0.08, 'BNB Chain': 0.1, Polygon: 0.01, Avalanche: 0.25, Gnosis: 0.01, 'zkSync Era': 0.1, Linea: 0.08, Scroll: 0.08, Mantle: 0.05, Blast: 0.05, Sui: 0.01, Aptos: 0.01, Near: 0.01, Tron: 0.3, Bitcoin: 1.5, Fantom: 0.05, Sonic: 0.01, Berachain: 0.02, Monad: 0.01, Hyperliquid: 0.02, Starknet: 0.05, Taiko: 0.05, Mode: 0.03, Zora: 0.02 };
   function chainOf(p) { return p.chains && p.chains.length > 0 ? p.chains[0] : 'its main chain'; }
-  function gasPhrase(p) {
-    var g = GAS_USD[chainOf(p)];
+  function gasForChain(chain) {
+    var g = GAS_USD[chain];
     if (g === undefined) g = 0.5;
     return g < 0.1 ? 'under $0.10 of network fees' : 'about $' + g.toFixed(2) + ' of network fees';
   }
+  function gasPhrase(p) { return gasForChain(chainOf(p)); }
   function capitalFor(p) {
     if (p.tvl_usd >= 1e9) return 500;
     if (p.tvl_usd >= 2.5e8) return 250;
@@ -167,7 +168,7 @@
       { text: 'Use a fresh wallet that holds only the funds you plan to farm with, and keep its seed phrase offline.', cost: 'no fee to create, and never share the phrase', time: '5 minutes' },
       { text: book.open(p, capital, chain), cost: '$' + capital + ' of capital and ' + gas, time: '15 minutes to set up' },
       { text: book.second(p, capital, chain), cost: '$' + half(capital) + ' of capital and ' + gas, time: '15 minutes' },
-      { text: multi !== null ? "Repeat the main position on " + multi + ", " + p.name + "'s second chain, with $" + half(capital) + ', so the wallet is active on more than one network.' : book.weekly(p, chain), cost: '$' + half(capital) + ' of capital and ' + gas, time: '20 minutes' },
+      { text: multi !== null ? "Repeat the main position on " + multi + ", " + p.name + "'s second chain, with $" + half(capital) + ', so the wallet is active on more than one network.' : book.weekly(p, chain), cost: '$' + half(capital) + ' of capital and ' + (multi !== null ? gasForChain(multi) : gas), time: '20 minutes' },
       { text: 'Hold the position for at least ' + hold + " days so the activity is counted in more than one snapshot, then open " + p.name + "'s own points or rewards page and claim only from the link it publishes.", cost: 'the $' + capital + ' stays in the position, and never pay anyone to claim', time: hold + ' days, then 10 minutes to check' },
       { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it cleanly.', cost: 'nothing but the log', time: '5 minutes' }
     ].map(stepText);

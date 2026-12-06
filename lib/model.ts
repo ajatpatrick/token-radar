@@ -374,10 +374,15 @@ const GAS_USD: Record<string, number> = {
   Monad: 0.01, Hyperliquid: 0.02, Starknet: 0.05, Taiko: 0.05, Mode: 0.03, Zora: 0.02,
 };
 
+/** The gas cost of one transaction on one named chain, as a phrase. */
+function gasForChain(chain: string): string {
+  const g = GAS_USD[chain] ?? 0.5;
+  return g < 0.1 ? `under $0.10 of network fees` : `about $${g.toFixed(2)} of network fees`;
+}
+
 /** The gas cost of one transaction on the protocol's first chain, as a phrase. */
 function gasPhrase(p: SnapshotProtocol): string {
-  const g = GAS_USD[chainOf(p)] ?? 0.5;
-  return g < 0.1 ? `under $0.10 of network fees` : `about $${g.toFixed(2)} of network fees`;
+  return gasForChain(chainOf(p));
 }
 
 /** How much capital one farm position needs, from the protocol's own TVL. */
@@ -548,7 +553,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       text: multi !== null
         ? `Repeat the main position on ${multi}, ${p.name}'s second chain, with $${Math.round(capital / 2)}, so the wallet is active on more than one network.`
         : book.weekly(p, chain),
-      cost: `$${Math.round(capital / 2)} of capital and ${gas}`,
+      cost: multi !== null ? `$${Math.round(capital / 2)} of capital and ${gasForChain(multi)}` : `$${Math.round(capital / 2)} of capital and ${gas}`,
       time: '20 minutes',
     },
     {
