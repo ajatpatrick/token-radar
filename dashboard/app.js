@@ -134,7 +134,7 @@
     { test: function (c) { return c === 'Payments' || c === 'Crypto Card Issuer'; },
       open: function (p, k) { return 'Open a ' + p.name + ' account, complete its verification, and load $' + k + ' onto it.'; },
       second: function (p) { return 'Make three ordinary payments through ' + p.name + ' in the first month, spread across different weeks.'; },
-      weekly: function (p, k) { return 'Route one routine payment a week through ' + p.name + ' and keep the account balance above $' + Math.round(k / 4) + '.'; } },
+      weekly: function (p) { return 'Route one routine payment a week through ' + p.name + ' and keep the account balance above $' + Math.round(capitalFor(p) / 4) + '.'; } },
     { test: function (c) { return c === 'Insurance'; },
       open: function (p, k, ch) { return 'Buy $' + k + ' of cover from ' + p.name + ' on ' + ch + ' for a position you actually hold, and keep the policy to expiry.'; },
       second: function (p, k, ch) { return 'Stake $' + half(k) + ' into ' + p.name + "'s underwriting pool on " + ch + ' if it accepts outside capital.'; },

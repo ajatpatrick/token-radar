@@ -230,10 +230,12 @@ export function peerMultiples(snapshot: Snapshot, model: ModelConstants = MODEL)
     if (list === undefined) ratios.set(key, [ratio]);
     else list.push(ratio);
   }
-  const global: PeerMultiple = { multiple: clampMult(all.length > 0 ? median(all) : 1, model), peers: all.length };
+  // Multiples are rounded to 4 places before any row is scored: the dashboard publishes these exact
+  // figures and recomputes each row from them, so the page and board.json agree to the dollar.
+  const global: PeerMultiple = { multiple: round4(clampMult(all.length > 0 ? median(all) : 1, model)), peers: all.length };
   const byCategory = new Map<string, PeerMultiple>();
   for (const [key, list] of ratios) {
-    byCategory.set(key, list.length >= model.peer_min ? { multiple: clampMult(median(list), model), peers: list.length } : { multiple: global.multiple, peers: list.length });
+    byCategory.set(key, list.length >= model.peer_min ? { multiple: round4(clampMult(median(list), model)), peers: list.length } : { multiple: global.multiple, peers: list.length });
   }
   return { byCategory, global };
 }
@@ -488,7 +490,7 @@ const PLAYBOOKS: { match: (category: string) => boolean; book: Playbook }[] = [
     book: {
       open: (p, k, ch) => `Open a ${p.name} account, complete its verification, and load $${k} onto it.`,
       second: (p, k, ch) => `Make three ordinary payments through ${p.name} in the first month, spread across different weeks.`,
-      weekly: (p) => `Route one routine payment a week through ${p.name} and keep the account balance above $${Math.round(k / 4)}.`,
+      weekly: (p) => `Route one routine payment a week through ${p.name} and keep the account balance above $${Math.round(capitalFor(p) / 4)}.`,
     },
   },
   {
